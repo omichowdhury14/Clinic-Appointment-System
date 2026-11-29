@@ -13,8 +13,12 @@ def client():
 def seed(client):
     client.post("/api/patients", json={"name": "Rahim", "phone": "01712345678"})
     client.post("/api/doctors", json={"name": "Dr. Karim", "specialty": "Cardiology", "fee": 500})
+
+    day = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
+    slot = f"{day} 10:00"
+
     return client.post("/api/appointments",
-                       json={"patient_id": 1, "doctor_id": 1, "slot": "10:00"}).json()["id"]
+                      json={"patient_id": 1, "doctor_id": 1, "slot": slot}).json()["id"]
 
 
 def test_full_flow(client):

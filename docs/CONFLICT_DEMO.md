@@ -1,1 +1,1 @@
-Clinic opening time: 10 AM
+Clinic opening time: 9 AM to 5 PM

@@ -82,3 +82,11 @@ def test_book_visit_rejects_bad_input(ctx, booked):
         book(doctor_id=99)
     with pytest.raises(ValueError, match="already booked"):
         book(date="2026-12-01", time="10:00")
+@pytest.mark.parametrize("slot", [
+    "not-a-date",
+    "2026-12-01 11:15",
+    "2026-12-01 18:00",
+])
+def test_book_rejects_invalid_slot(ctx, booked, slot):
+    with pytest.raises(ValueError, match="valid slot"):
+        ctx["appts"].book(booked["pid"], booked["did"], slot)

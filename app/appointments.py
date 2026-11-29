@@ -27,6 +27,14 @@ class AppointmentService:
         slot = slot.strip()
         if not slot:
             raise ValueError("Slot is required")
+        try:
+            parsed_slot = datetime.strptime(slot, FORMAT)
+        except ValueError:
+            raise ValueError("Please choose a valid slot")
+
+        if (parsed_slot.strftime(FORMAT) != slot or
+                parsed_slot.strftime("%H:%M") not in CLINIC_TIMES):
+            raise ValueError("Please choose a valid slot")
         clash = self.db.query_one(
             "SELECT id FROM appointments WHERE doctor_id=? AND slot=? AND status='booked'",
             (doctor_id, slot))

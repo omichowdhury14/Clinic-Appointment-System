@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hind+Siliguri:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{
+  --mist:#EDF3F0; --surface:#FFFFFF; --ink:#12262A; --muted:#52666A;
+  --pine:#0E5A4F; --pine-dark:#0A443B; --mint:#D8EBE4; --line:#CBDAD5;
+  --amber:#E3A008; --amber-soft:#FBEFC9; --rose:#B3261E; --rose-soft:#FCE8E6;
+  --display:"Bricolage Grotesque","Hind Siliguri",system-ui,sans-serif;
+  --body:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--mist);color:var(--ink);font:400 1rem/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2}
+:focus-visible{outline:3px solid #2A9D8A;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+.top{background:var(--pine);color:#fff}
+.top-in{max-width:1120px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.3rem var(--display)}
+.today{color:#CFE7DF;font-size:.95rem}
+
+/* layout */
+main{max-width:1120px;margin:0 auto;padding:24px 20px 40px;display:grid;gap:20px}
+.top-row,.bottom-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.stack{display:grid;gap:20px}
+@media (max-width:860px){.top-row,.bottom-row{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card>h2{font-size:1.35rem}
+.hint{color:var(--muted);margin:4px 0 18px}
+.empty{color:var(--muted);margin:0;padding:4px 0}
+footer{max-width:1120px;margin:0 auto;padding:0 20px 32px;color:var(--muted);font-size:.92rem}
+footer a{color:var(--pine)}
+
+/* messages */
+#msg{margin:0;padding:12px 16px;border-radius:12px;font-weight:500}
+#msg.error{background:var(--rose-soft);color:#7A1812;border:1px solid #F0B9B4}
+#msg.ok{background:var(--mint);color:var(--pine-dark);border:1px solid #A9D3C6}
+
+/* form */
+.step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;margin-bottom:20px}
+.step-n{width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--pine);font:700 .9rem var(--display);display:grid;place-items:center;margin-top:1px}
+.step-title{font-weight:600;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=tel],input[type=date],select{font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input[type=text],input[type=tel]{flex:1 1 170px;min-width:0}
+
+.doctors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.doctors{grid-template-columns:minmax(0,1fr)}}
+.doctor{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;background:#fff}
+.doctor input{position:absolute;opacity:0;pointer-events:none}
+.doctor.on{border-color:var(--pine);background:var(--mint)}
+.doctor:focus-within{outline:3px solid #2A9D8A;outline-offset:2px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--pine);color:#fff;display:grid;place-items:center;font:700 1.05rem var(--display)}
+.doctor strong{display:block;line-height:1.25}
+.doctor small{display:block;color:var(--muted);line-height:1.3}
+
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.slot{min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font:500 1rem var(--body);color:var(--ink);cursor:pointer}
+.slot:hover{border-color:var(--pine)}
+.slot[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.slots-empty{grid-column:1/-1;color:var(--muted);margin:0}
+
+/* buttons */
+button{font:inherit}
+.btn{background:var(--pine);color:#fff;border:0;border-radius:10px;padding:12px 24px;min-height:46px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--pine-dark)}
+.btn-sm{padding:6px 12px;min-height:38px;font-size:.92rem;border-radius:9px}
+.btn-line{background:#fff;color:var(--pine);border:1.5px solid var(--pine)}
+.btn-line:hover{background:var(--mint)}
+.btn-danger{background:#fff;color:var(--rose);border:1.5px solid #E6B8B4}
+.btn-danger:hover{background:var(--rose-soft)}
+
+/* lists */
+.list,.plist{list-style:none;margin:0;padding:0}
+.list{display:grid;gap:12px}
+.slip{display:grid;grid-template-columns:96px minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.stub{background:var(--amber-soft);border-right:2px dashed var(--amber);padding:12px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.stub b{font:700 1.35rem/1.1 var(--display)}
+.stub span{font-size:.85rem;color:#5F4A00}
+.slip.is-cancelled{opacity:.7}
+.slip.is-cancelled .stub{background:#EEF1F0;border-right-color:#B8C4C0}
+.slip.is-cancelled .stub span{color:var(--muted)}
+.slip-body{padding:12px 14px;display:grid;gap:6px;min-width:0}
+.meta{color:var(--muted);font-size:.9rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.actions select{min-height:38px;padding:6px 10px;border-radius:9px;font-size:.92rem}
+.badge{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.82rem;font-weight:600}
+.badge.unpaid{background:var(--amber-soft);color:#6B4F00}
+.badge.paid{background:var(--mint);color:var(--pine-dark)}
+.badge.cancelled{background:#E6ECEA;color:var(--muted)}
+
+.bill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.bill .actions{grid-column:1/-1}
+.amount{font:700 1.3rem var(--display)}
+
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--mist);border-radius:999px;padding:5px 14px;font-weight:600}
+.bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-top:12px}
+.bar{grid-column:1/-1;height:8px;border-radius:999px;background:var(--mint);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pine);border-radius:999px}
+.plist li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.plist li:last-child{border-bottom:0}
+.plist span{color:var(--muted)}
+
+@media (prefers-reduced-motion:no-preference){
+  .slot,.doctor,.btn{transition:background-color .15s,border-color .15s,color .15s}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#fff"/><path d="M12 7h6v5h5v6h-5v5h-6v-5H7v-6h5z" fill="#0E5A4F"/></svg>
+      Clinic Desk
+    </div>
+    <div class="today" id="today"></div>
+  </div>
+</header>
+
+<main>
+  <p id="msg" role="alert" hidden></p>
+
+  <div class="top-row">
+    <section class="card" aria-labelledby="h-book">
+      <h2 id="h-book">Book a visit</h2>
+      <p class="hint">Enter the patient, then choose a doctor, a day and a free time.</p>
+
+      <div class="step">
+        <div class="step-n">1</div>
+        <div>
+          <div class="step-title">Patient</div>
+          <div class="row">
+            <input id="book-name" type="text" placeholder="Full name" aria-label="Patient name" autocomplete="off">
+            <input id="book-phone" type="tel" placeholder="Phone, 11 digits" aria-label="Patient phone" autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-n">2</div>
+        <div>
+          <div class="step-title">Doctor</div>
+          <div class="doctors" id="doctors">%%DOCTORS%%</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-n">3</div>
+        <div>
+          <div class="step-title">Day</div>
+          <div class="row">
+            <input id="book-date" type="date" aria-label="Appointment date">
+            <button type="button" class="btn btn-sm btn-line js-day" data-offset="0">Today</button>
+            <button type="button" class="btn btn-sm btn-line js-day" data-offset="1">Tomorrow</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-n">4</div>
+        <div>
+          <div class="step-title">Free times</div>
+          <div class="slots" id="slots"></div>
+          <input type="hidden" id="book-time">
+        </div>
+      </div>
+
+      <button id="book" type="button" class="btn">Book appointment</button>
+    </section>
+
+    <section class="card" aria-labelledby="h-appt">
+      <h2 id="h-appt">Appointments</h2>
+      <p class="hint">Create the invoice from here once the visit is done.</p>
+      <ul id="appt-list" class="list">%%APPOINTMENTS%%</ul>
+    </section>
+  </div>
+
+  <div class="bottom-row">
+    <section class="card" aria-labelledby="h-bill">
+      <h2 id="h-bill">Billing</h2>
+      <p class="hint">Take payment in cash or by mobile wallet.</p>
+      <ul id="invoice-list" class="list">%%INVOICES%%</ul>
+    </section>
+    <div class="stack">
+      <section class="card" aria-labelledby="h-rep">
+        <h2 id="h-rep">Report</h2>
+        <div id="report">%%REPORT%%</div>
+      </section>
+      <section class="card" aria-labelledby="h-pat">
+        <h2 id="h-pat">Patients</h2>
+        <ul id="patient-list" class="plist">%%PATIENTS%%</ul>
+      </section>
+    </div>
+  </div>
+</main>
+<footer>Developer tools: <a href="/docs">API documentation</a></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const v = id => $(id).value;
+const currentDoctor = () => {
+  const r = document.querySelector('input[name="doctor"]:checked');
+  return r ? r.value : '';
+};
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                 String(d.getDate()).padStart(2, '0');
+
+function showMsg(text, kind) {
+  const m = $('msg');
+  m.textContent = text;
+  m.className = kind;
+  m.hidden = false;
+  m.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+async function post(url, body, flash) {
+  let r, d;
+  try {
+    r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'},
+                          body: JSON.stringify(body)});
+    d = await r.json();
+  } catch (e) {
+    showMsg('Could not reach the server. Check that the app is still running.', 'error');
+    return;
+  }
+  if (!r.ok) {
+    showMsg(typeof d.detail === 'string' ? d.detail : 'Please fill in every field.', 'error');
+    return;
+  }
+  try {
+    const text = typeof flash === 'function' ? flash(d) : flash;
+    if (text) sessionStorage.setItem('flash', text);
+  } catch (e) {}
+  location.reload();
+}
+
+let slotRequest = 0;
+async function loadSlots() {
+  const box = $('slots');
+  const mine = ++slotRequest;
+  box.innerHTML = '';
+  $('book-time').value = '';
+  const doctor = currentDoctor(), date = v('book-date');
+  if (!doctor || !date) return;
+  const r = await fetch('/api/doctors/' + doctor + '/slots?date=' + encodeURIComponent(date));
+  const times = await r.json();
+  if (mine !== slotRequest) return;
+  if (!r.ok) { showMsg(times.detail, 'error'); return; }
+  if (times.length === 0) {
+    box.innerHTML = '<p class="slots-empty">No free times on this day. Pick another date.</p>';
+    return;
+  }
+  times.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'slot';
+    b.dataset.time = t;
+    b.textContent = t;
+    b.setAttribute('aria-pressed', 'false');
+    box.appendChild(b);
+  });
+}
+
+/* page setup */
+$('today').textContent = new Date().toLocaleDateString('en-GB',
+  {weekday: 'long', day: 'numeric', month: 'long'});
+const dateBox = $('book-date');
+dateBox.min = ymd(new Date());
+dateBox.value = ymd(new Date());
+dateBox.onchange = loadSlots;
+try {
+  const flash = sessionStorage.getItem('flash');
+  if (flash) { sessionStorage.removeItem('flash'); showMsg(flash, 'ok'); }
+} catch (e) {}
+loadSlots();
+
+/* doctor cards */
+$('doctors').addEventListener('change', () => {
+  document.querySelectorAll('.doctor').forEach(l =>
+    l.classList.toggle('on', l.querySelector('input').checked));
+  loadSlots();
+});
+
+/* quick day buttons and slot buttons */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  const id = b.dataset.id;
+  if (b.classList.contains('js-day')) {
+    const d = new Date();
+    d.setDate(d.getDate() + parseInt(b.dataset.offset));
+    dateBox.value = ymd(d);
+    loadSlots();
+  } else if (b.classList.contains('slot')) {
+    document.querySelectorAll('.slot').forEach(s =>
+      s.setAttribute('aria-pressed', s === b ? 'true' : 'false'));
+    $('book-time').value = b.dataset.time;
+  } else if (b.classList.contains('js-invoice')) {
+    post('/api/appointments/' + id + '/invoice', {discount: v('disc-' + id)}, 'Invoice created.');
+  } else if (b.classList.contains('js-cancel')) {
+    if (confirm('Cancel this appointment? The time becomes free again.'))
+      post('/api/appointments/' + id + '/cancel', {}, 'Appointment cancelled.');
+  } else if (b.classList.contains('js-pay')) {
+    post('/api/invoices/' + id + '/pay', {method: v('method-' + id)},
+         d => d.paid ? 'Payment received.' : 'Payment was declined. Try another method.');
+  }
+});
+
+$('book').onclick = () => {
+  if (!v('book-time')) { showMsg('Choose a free time first.', 'error'); return; }
+  post('/api/bookings', {
+    name: v('book-name'), phone: v('book-phone'),
+    doctor_id: parseInt(currentDoctor()) || 0,
+    date: v('book-date'), time: v('book-time')
+  }, 'Appointment booked. The patient has been notified.');
+};
+</script>
+</body>
+</html>
